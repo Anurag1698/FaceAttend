@@ -1,0 +1,125 @@
+{% extends "base.html" %} {% block title %}Faculty Login - Face Recognition
+Attendance System{% endblock %} {% block content %}
+<style>
+  .password-container {
+    display: flex;
+    align-items: center;
+    background: #e8f0fe; /* single background */
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0 10px;
+  }
+
+  .password-container input {
+    flex: 1;
+    border: none;
+    background: transparent; /* blends with container */
+    padding: 10px;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .toggle-password {
+    cursor: pointer;
+    font-size: 18px;
+    user-select: none;
+    margin-left: 8px;
+  }
+
+  .toggle-password:hover {
+    transform: scale(1.1);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+</style>
+
+<div style="max-width: 400px; margin: 0 auto">
+  <div class="text-center mb-4">
+    <h1 style="font-size: 2.5rem; margin-bottom: 10px; color: #333">
+      🔐 Faculty Login
+    </h1>
+    <p style="color: #666; margin-bottom: 30px">
+      Access your attendance management dashboard
+    </p>
+  </div>
+
+  <form
+    method="POST"
+    style="
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    "
+  >
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="password-container">
+        <input type="password" id="password" name="password" required />
+        <span class="toggle-password" data-target="password">🙈</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <button
+        type="submit"
+        class="btn"
+        style="width: 100%; padding: 15px; font-size: 16px"
+      >
+        Login to Dashboard
+      </button>
+    </div>
+
+    <div class="text-center mt-2">
+      <a
+        href="{{ url_for('forgot_password') }}"
+        style="color: #667eea; text-decoration: none; font-weight: 600"
+      >
+        Forgot Password?
+      </a>
+    </div>
+    <div class="text-center mt-3">
+      <p style="color: #666">
+        Don't have an account?
+        <a
+          href="{{ url_for('register') }}"
+          style="color: #667eea; text-decoration: none; font-weight: 600"
+        >
+          Register here
+        </a>
+      </p>
+    </div>
+
+    <div class="text-center mt-3">
+      <a
+        href="{{ url_for('home') }}"
+        style="color: #999; text-decoration: none; font-size: 14px"
+      >
+        ← Back to Home
+      </a>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.querySelectorAll(".toggle-password").forEach(function (icon) {
+    icon.addEventListener("click", function () {
+      var input = document.getElementById(this.dataset.target);
+      if (input.type === "password") {
+        input.type = "text";
+        this.textContent = "👁️";
+      } else {
+        input.type = "password";
+        this.textContent = "🙈";
+      }
+    });
+  });
+</script>
+{% endblock %}

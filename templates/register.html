@@ -1,0 +1,89 @@
+{% extends "base.html" %} {% block title %}Faculty Registration - Face
+Recognition Attendance System{% endblock %} {% block content %}
+<div style="max-width: 500px; margin: 0 auto">
+  <div class="text-center mb-4">
+    <h1 style="font-size: 2.5rem; margin-bottom: 10px; color: #333">
+      📝 Faculty Registration
+    </h1>
+    <p style="color: #666; margin-bottom: 30px">
+      Create your account to start managing attendance
+    </p>
+  </div>
+
+  <form
+    method="POST"
+    style="
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    "
+  >
+    <div class="form-group">
+      <label for="full_name">Full Name</label>
+      <input type="text" id="full_name" name="full_name" required />
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" required />
+    </div>
+
+    <div class="form-group">
+      <label for="employee_id">Employee ID</label>
+      <input type="text" id="employee_id" name="employee_id" required />
+    </div>
+
+    <div class="form-group">
+      <label for="department">Department</label>
+      <input type="text" id="department" name="department" required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm Password</label>
+      <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <button
+        type="submit"
+        class="btn"
+        style="width: 100%; padding: 15px; font-size: 16px"
+      >
+        Create Account
+      </button>
+    </div>
+
+    <div class="text-center mt-3">
+      <p style="color: #666">
+        Already have an account?
+        <a
+          href="{{ url_for('login') }}"
+          style="color: #667eea; text-decoration: none; font-weight: 600"
+        >
+          Login here
+        </a>
+      </p>
+    </div>
+
+    <div class="text-center mt-3">
+      <a
+        href="{{ url_for('home') }}"
+        style="color: #999; text-decoration: none; font-size: 14px"
+      >
+        ← Back to Home
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

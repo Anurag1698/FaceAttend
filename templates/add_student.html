@@ -1,0 +1,575 @@
+{% extends "base.html" %} {% block title %}Add Student to {{
+class_data.class_name }}{% endblock %} {% block content %}
+<style>
+  .form-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .class-info-banner {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  .student-checker {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+  }
+
+  .check-section {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .roll-input-container {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: end;
+    margin-bottom: 20px;
+  }
+
+  .roll-input-group {
+    flex: 1;
+    max-width: 300px;
+  }
+
+  .roll-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 3px solid #e1e5e9;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .roll-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  }
+
+  .check-btn {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .check-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .student-result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 15px;
+    display: none;
+  }
+
+  .student-found {
+    background: #d4edda;
+    border: 2px solid #c3e6cb;
+    color: #155724;
+  }
+
+  .student-not-found {
+    background: #f8d7da;
+    border: 2px solid #f5c6cb;
+    color: #721c24;
+  }
+
+  .student-details-form {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: none;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .form-group {
+    margin-bottom: 25px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+  }
+
+  .btn {
+    padding: 15px 40px;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-secondary {
+    background: #f8f9fa;
+    color: #333;
+    border: 2px solid #dee2e6;
+  }
+
+  .btn-secondary:hover {
+    background: #e9ecef;
+    text-decoration: none;
+    color: #333;
+  }
+
+  .required {
+    color: #dc3545;
+  }
+
+  .help-text {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 5px;
+    font-style: italic;
+  }
+
+  .existing-student-card {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 15px;
+    border: 2px solid #dee2e6;
+    margin-top: 20px;
+  }
+
+  .student-avatar {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.5rem;
+    margin: 0 auto 15px;
+  }
+
+  .quick-add-btn {
+    background: linear-gradient(45deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  .quick-add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+  }
+
+  .back-btn {
+    background: #f8f9fa;
+    color: #333;
+    border: 2px solid #dee2e6;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .back-btn:hover {
+    background: #e9ecef;
+    text-decoration: none;
+    color: #333;
+  }
+</style>
+
+<a
+  href="{{ url_for('class_details', class_id=class_data.class_id) }}"
+  class="back-btn"
+>
+  ← Back to Class
+</a>
+
+<div class="form-container">
+  <div class="class-info-banner">
+    <h1 style="margin: 0 0 10px 0; font-size: 2.2rem">👨‍🎓 Add Student</h1>
+    <p style="margin: 0; opacity: 0.9; font-size: 1.1rem">
+      Adding student to: <strong>{{ class_data.class_name }}</strong>
+    </p>
+  </div>
+
+  <!-- Student Checker Section -->
+  <div class="student-checker">
+    <div class="check-section">
+      <h2 style="color: #333; margin-bottom: 15px">
+        🔍 Check Student Registration
+      </h2>
+      <p style="color: #666; margin-bottom: 30px">
+        Enter the student's roll number to check if they're already in the
+        system
+      </p>
+
+      <div class="roll-input-container">
+        <div class="roll-input-group">
+          <label
+            for="roll_check"
+            style="
+              display: block;
+              margin-bottom: 8px;
+              font-weight: 600;
+              color: #333;
+            "
+          >
+            Student Roll Number
+          </label>
+          <input
+            type="text"
+            id="roll_check"
+            class="roll-input"
+            placeholder="Enter roll number..."
+            style="text-transform: uppercase"
+          />
+        </div>
+        <button type="button" class="check-btn" onclick="checkStudent()">
+          🔍 Check
+        </button>
+      </div>
+
+      <div id="studentResult" class="student-result"></div>
+    </div>
+  </div>
+
+  <!-- Add Existing Student Form -->
+  <div id="existingStudentForm" style="display: none">
+    <form method="POST">
+      <input type="hidden" name="student_roll_no" id="existing_roll_no" />
+      <div class="btn-group">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          style="font-size: 1.2rem; padding: 18px 50px"
+        >
+          ✅ Add to Class
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- New Student Form -->
+  <div class="student-details-form" id="newStudentForm">
+    <h2 style="text-align: center; color: #333; margin-bottom: 30px">
+      📝 New Student Registration
+    </h2>
+
+    <form method="POST" id="studentForm">
+      <input type="hidden" name="student_roll_no" id="new_roll_no" />
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="full_name"
+            >Full Name <span class="required">*</span></label
+          >
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            required
+            placeholder="Enter student's full name"
+          />
+          <div class="help-text">
+            Enter the complete name as per official records
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="student@example.com"
+          />
+          <div class="help-text">Official or personal email address</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" name="department">
+            <option value="">Select Department</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">
+              Information Technology
+            </option>
+            <option value="Electronics">Electronics & Communication</option>
+            <option value="Mechanical">Mechanical Engineering</option>
+            <option value="Civil">Civil Engineering</option>
+            <option value="Electrical">Electrical Engineering</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="help-text">Student's academic department</div>
+        </div>
+
+        <div class="form-group">
+          <label for="year_of_study"
+            >Year of Study<span class="required">*</span></label
+          >
+          <select id="year_of_study" name="year_of_study">
+            <option value="">Select Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+            <option value="5">5th Year</option>
+          </select>
+          <div class="help-text">Current year of study</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone_number">Phone Number</label>
+        <input
+          type="tel"
+          id="phone_number"
+          name="phone_number"
+          placeholder="+91 9876543210"
+        />
+        <div class="help-text">Contact number for communication</div>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+          🔄 Reset Form
+        </button>
+        <button type="submit" class="btn btn-primary">
+          ✅ Create & Add Student
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  async function checkStudent() {
+    const rollNo = document
+      .getElementById("roll_check")
+      .value.trim()
+      .toUpperCase();
+    const resultDiv = document.getElementById("studentResult");
+    const existingForm = document.getElementById("existingStudentForm");
+    const newForm = document.getElementById("newStudentForm");
+
+    if (!rollNo) {
+      alert("Please enter a roll number");
+      return;
+    }
+
+    try {
+      const response = await fetch(`/check-student/${rollNo}`);
+      const data = await response.json();
+
+      resultDiv.style.display = "block";
+
+      if (data.exists) {
+        // Student exists
+        resultDiv.className = "student-result student-found";
+        resultDiv.innerHTML = `
+                <div class="existing-student-card">
+                    <div class="student-avatar">${data.student.full_name[0].toUpperCase()}</div>
+                    <h4 style="text-align: center; margin-bottom: 10px; color: #333;">${
+                      data.student.full_name
+                    }</h4>
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="margin: 5px 0;"><strong>Roll:</strong> ${
+                          data.student.student_roll_no
+                        }</div>
+                        <div style="margin: 5px 0;"><strong>Email:</strong> ${
+                          data.student.email || "Not provided"
+                        }</div>
+                        <div style="margin: 5px 0;"><strong>Department:</strong> ${
+                          data.student.department || "Not specified"
+                        }</div>
+                    </div>
+                    <p style="text-align: center; margin-bottom: 15px; color: #155724;">
+                        ✅ Student found in system! You can directly add them to the class.
+                    </p>
+                    <button class="quick-add-btn" onclick="addExistingStudent('${
+                      data.student.student_roll_no
+                    }')">
+                        ➕ Add to Class
+                    </button>
+                </div>
+            `;
+        newForm.style.display = "none";
+      } else {
+        // Student doesn't exist
+        resultDiv.className = "student-result student-not-found";
+        resultDiv.innerHTML = `
+                <div style="text-align: center;">
+                    <h4 style="color: #721c24; margin-bottom: 15px;">❌ Student Not Found</h4>
+                    <p style="margin-bottom: 20px;">
+                        No student with roll number <strong>${rollNo}</strong> found in the system.
+                    </p>
+                    <p style="margin: 0;">
+                        📝 Please fill out the registration form below to add this student.
+                    </p>
+                </div>
+            `;
+
+        // Show new student form and pre-fill roll number
+        document.getElementById("new_roll_no").value = rollNo;
+        newForm.style.display = "block";
+        newForm.scrollIntoView({ behavior: "smooth" });
+      }
+
+      existingForm.style.display = "none";
+    } catch (error) {
+      console.error("Error checking student:", error);
+      alert("Error checking student. Please try again.");
+    }
+  }
+
+  function addExistingStudent(rollNo) {
+    document.getElementById("existing_roll_no").value = rollNo;
+    document.getElementById("existingStudentForm").style.display = "block";
+    document
+      .getElementById("existingStudentForm")
+      .scrollIntoView({ behavior: "smooth" });
+  }
+
+  function resetForm() {
+    document.getElementById("studentForm").reset();
+    document.getElementById("studentResult").style.display = "none";
+    document.getElementById("newStudentForm").style.display = "none";
+    document.getElementById("existingStudentForm").style.display = "none";
+    document.getElementById("roll_check").value = "";
+  }
+
+  // Auto-format roll number input
+  document.getElementById("roll_check").addEventListener("input", function (e) {
+    e.target.value = e.target.value.toUpperCase();
+  });
+
+  // Auto-format phone number
+  document
+    .getElementById("phone_number")
+    .addEventListener("input", function (e) {
+      let value = e.target.value.replace(/\D/g, "");
+      if (value.length > 10) {
+        value = value.slice(0, 10);
+      }
+      if (value.length === 10 && !value.startsWith("+91")) {
+        e.target.value = "+91 " + value;
+      }
+    });
+
+  // Form validation
+  document
+    .getElementById("studentForm")
+    .addEventListener("submit", function (e) {
+      const requiredFields = ["full_name"];
+      let isValid = true;
+
+      requiredFields.forEach((field) => {
+        const input = document.getElementById(field);
+        if (!input.value.trim()) {
+          input.style.borderColor = "#dc3545";
+          isValid = false;
+        } else {
+          input.style.borderColor = "#e1e5e9";
+        }
+      });
+
+      if (!isValid) {
+        e.preventDefault();
+        alert("Please fill in all required fields.");
+      }
+    });
+
+  // Enter key functionality for roll number check
+  document
+    .getElementById("roll_check")
+    .addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        checkStudent();
+      }
+    });
+</script>
+{% endblock %}

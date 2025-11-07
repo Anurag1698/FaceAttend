@@ -1,0 +1,78 @@
+{% extends "base.html" %} {% block title %}Upload Photos - Face Recognition
+Attendance System{% endblock %} {% block content %}
+<style>
+  .capture-container {
+    max-width: 600px;
+    margin: 50px auto; /* more top/bottom space */
+    padding: 40px; /* more padding inside */
+    background: #fff;
+    border-radius: 16px; /* slightly larger corners */
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 25px; /* space between children */
+  }
+
+  .capture-container h2 {
+    font-size: 2rem; /* bigger heading */
+    font-weight: 600;
+    color: #4cafef; /* solid blue for emoji and fallback */
+    margin-bottom: 20px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  /* Make emoji slightly bigger and separate it */
+  .capture-container h2 .emoji {
+    font-size: 2.3rem;
+    margin-right: 8px;
+  }
+
+  /* .capture-container h2 {
+    font-size: 1.8rem;
+    color: #333;
+    margin-bottom: 10px;
+  } */
+
+  .btn-start {
+    background: #4cafef;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+  }
+
+  .btn-start:hover {
+    background: #3398e6;
+    transform: scale(1.05);
+  }
+
+  .note {
+    margin-top: 10px;
+    color: #666;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  form {
+    margin: 0; /* remove default form spacing */
+  }
+</style>
+
+<div class="capture-container">
+  <h2>
+    <span class="emoji">📸</span> Upload Photos for Student: {{
+    student.full_name }}
+  </h2>
+  <form method="POST">
+    <button type="submit" class="btn-start">Start Capturing</button>
+  </form>
+  <div class="note">
+    10 images will be captured automatically using the webcam.
+  </div>
+</div>
+{% endblock %}

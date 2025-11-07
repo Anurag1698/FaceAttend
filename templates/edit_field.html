@@ -1,0 +1,27 @@
+{% extends "base.html" %} {% block title %}Edit {{ field_label }}{% endblock %}
+{% block content %}
+
+<div class="profile-section" style="max-width: 500px; margin: auto">
+  <h2>Edit {{ field_label }}</h2>
+
+  <form method="POST">
+    <div class="form-group">
+      <label for="value">{{ field_label }}:</label>
+      <input
+        type="text"
+        id="value"
+        name="value"
+        value="{{ current_value }}"
+        required
+      />
+    </div>
+    <div class="button-group">
+      <button type="submit" class="btn">Save Changes</button>
+      <a href="{{ cancel_url }}" class="btn" style="background: #6c757d">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

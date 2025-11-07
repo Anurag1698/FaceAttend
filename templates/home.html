@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Face Recognition Attendance System{% endblock %}
+
+{% block content %}
+<div class="text-center">
+    <h1 style="font-size: 3rem; margin-bottom: 20px; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+        🎓 Face Recognition Attendance System
+    </h1>
+    
+    <p style="font-size: 1.2rem; color: #666; margin-bottom: 40px; line-height: 1.6;">
+        Streamline attendance tracking for college students using advanced face recognition technology. 
+        Faculties can easily manage classes and monitor student attendance with precision and efficiency.
+    </p>
+    
+    <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 50px;">
+        <a href="{{ url_for('login') }}" class="btn" style="font-size: 18px; padding: 15px 40px;">
+            🔐 Faculty Login
+        </a>
+        <a href="{{ url_for('register') }}" class="btn" style="font-size: 18px; padding: 15px 40px; background: linear-gradient(45deg, #764ba2, #667eea);">
+            📝 Register as Faculty
+        </a>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 50px;">
+        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">👥</div>
+            <h3 style="color: #333; margin-bottom: 15px;">Class Management</h3>
+            <p style="color: #666; line-height: 1.5;">Easily create and manage classes, add students, and organize your academic sessions efficiently.</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">🔍</div>
+            <h3 style="color: #333; margin-bottom: 15px;">Face Recognition</h3>
+            <p style="color: #666; line-height: 1.5;">Advanced facial recognition technology ensures accurate and automated attendance tracking.</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <div style="font-size: 2.5rem; margin-bottom: 15px;">📊</div>
+            <h3 style="color: #333; margin-bottom: 15px;">Smart Analytics</h3>
+            <p style="color: #666; line-height: 1.5;">Generate detailed attendance reports and track student participation patterns over time.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

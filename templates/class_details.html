@@ -1,0 +1,485 @@
+{% extends "base.html" %} {% block title %}{{ class_data.class_name }} - Class
+Details{% endblock %} {% block content %}
+<style>
+  .class-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .class-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 300px;
+    height: 300px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+
+  .class-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .info-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.3s ease;
+  }
+
+  .info-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .info-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .students-section {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .students-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search-input {
+    padding: 10px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 25px;
+    width: 300px;
+    font-size: 14px;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+
+  .student-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  .student-table th,
+  .student-table td {
+    padding: 15px 10px;
+    text-align: left;
+    border-bottom: 1px solid #f1f3f4;
+  }
+
+  .student-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+    position: sticky;
+    top: 0;
+  }
+
+  .student-table tr:hover {
+    background: #f8f9fa;
+  }
+
+  .student-avatar {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+  }
+
+  .action-btn {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 3px;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.05);
+    color: white;
+    text-decoration: none;
+  }
+
+  .action-btn.danger {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+  }
+
+  .action-btn.secondary {
+    background: #f8f9fa;
+    color: #333;
+    border: 1px solid #dee2e6;
+  }
+
+  .action-btn.secondary:hover {
+    background: #e9ecef;
+    color: #333;
+  }
+
+  .quick-actions {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .quick-action-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .quick-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+  }
+
+  .back-btn {
+    background: #f8f9fa;
+    color: #333;
+    border: 2px solid #dee2e6;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .back-btn:hover {
+    background: #e9ecef;
+    text-decoration: none;
+    color: #333;
+  }
+</style>
+
+<a href="{{ url_for('view_classes') }}" class="back-btn"> ← Back to Classes </a>
+
+<div class="class-header">
+  <div style="position: relative; z-index: 2">
+    <h1 style="margin: 0 0 10px 0; font-size: 2.5rem">
+      {{ class_data.class_name }}
+    </h1>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center">
+      <span
+        style="
+          background: rgba(255, 255, 255, 0.2);
+          padding: 8px 16px;
+          border-radius: 20px;
+        "
+      >
+        📚 {{ class_data.subject_code }}
+      </span>
+      <span
+        style="
+          background: rgba(255, 255, 255, 0.2);
+          padding: 8px 16px;
+          border-radius: 20px;
+        "
+      >
+        📅 {{ class_data.academic_year }}
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="class-info-grid">
+  <div class="info-card">
+    <div class="info-number">{{ students|length }}</div>
+    <h3 style="margin: 10px 0; color: #333">Total Students</h3>
+    <p style="color: #666; margin: 0">Enrolled in this class</p>
+  </div>
+
+  <div class="info-card">
+    <div class="info-number">{{ (students|length * 0.85)|round|int }}</div>
+    <h3 style="margin: 10px 0; color: #333">Avg Attendance</h3>
+    <p style="color: #666; margin: 0">Based on recent sessions</p>
+  </div>
+
+  <div class="info-card">
+    <div class="info-number">15</div>
+    <h3 style="margin: 10px 0; color: #333">Total Sessions</h3>
+  </div>
+  <div class="info-card">
+    <div class="info-number">3</div>
+    <h3 style="margin: 10px 0; color: #333">This Week</h3>
+    <p style="color: #666; margin: 0">Scheduled classes</p>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <div
+    class="quick-action-card"
+    data-url="{{ url_for('add_student_to_class', class_id=class_data.class_id) }}"
+    onclick="window.location.href=this.dataset.url"
+  >
+    <div style="font-size: 2.5rem; margin-bottom: 15px">👨‍🎓</div>
+    <h4 style="margin: 0 0 8px 0; color: #333">Add Students</h4>
+    <p style="margin: 0; color: #666; font-size: 0.9rem">Enroll new students</p>
+  </div>
+
+  <div
+    class="quick-action-card"
+    data-url="{{ url_for('attendance_page', class_id=class_data.class_id) }}"
+    onclick="window.location.href=this.dataset.url"
+  >
+    <div style="font-size: 2.5rem; margin-bottom: 15px">✅</div>
+    <h4 style="margin: 0 0 8px 0; color: #333">Take Attendance</h4>
+    <p style="margin: 0; color: #666; font-size: 0.9rem">
+      Start attendance session
+    </p>
+  </div>
+
+  <!-- <div class="quick-action-card">
+    <div style="font-size: 2.5rem; margin-bottom: 15px">📊</div>
+    <h4 style="margin: 0 0 8px 0; color: #333">View Reports</h4>
+    <p style="margin: 0; color: #666; font-size: 0.9rem">
+      Attendance analytics
+    </p>
+  </div> -->
+
+  <!-- <div class="quick-action-card">
+    <div style="font-size: 2.5rem; margin-bottom: 15px">📸</div>
+    <h4 style="margin: 0 0 8px 0; color: #333">Manage Photos</h4>
+    <p style="margin: 0; color: #666; font-size: 0.9rem">
+      Face recognition setup
+    </p>
+  </div> -->
+</div>
+
+<div class="students-section">
+  <div class="students-header">
+    <h2
+      style="
+        margin: 0;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      "
+    >
+      👥 Enrolled Students ({{ students|length }})
+    </h2>
+
+    <div class="search-box">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search students..."
+        id="studentSearch"
+      />
+      <a
+        href="{{ url_for('add_student_to_class', class_id=class_data.class_id) }}"
+        class="action-btn"
+      >
+        ➕ Add Student
+      </a>
+    </div>
+  </div>
+
+  {% if students %}
+  <div style="overflow-x: auto">
+    <table class="student-table" id="studentsTable">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll Number</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Contact</th>
+          <th>Enrolled</th>
+          <th>Photos</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr>
+          <td>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div class="student-avatar">
+                {{ student.full_name[0].upper() }}
+              </div>
+              <div>
+                <div style="font-weight: 600; color: #333">
+                  {{ student.full_name }}
+                </div>
+                <div style="font-size: 0.9rem; color: #666">
+                  {{ student.email or 'No email' }}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span style="font-weight: 600; color: #667eea"
+              >{{ student.student_roll_no }}</span
+            >
+          </td>
+          <td>{{ student.department or 'Not specified' }}</td>
+          <td>{{ student.year_of_study or 'N/A' }}</td>
+          <td>{{ student.phone_number or 'No phone' }}</td>
+          <td>{{ student.enrollment_date.strftime('%b %d, %Y') }}</td>
+          <td>
+            <span
+              style="
+                background: #e3f2fd;
+                color: #1976d2;
+                padding: 4px 12px;
+                border-radius: 15px;
+                font-size: 0.8rem;
+              "
+            >
+              📸 {{ student.num_images }} photos
+            </span>
+          </td>
+          <td>
+            <div style="display: flex; gap: 5px">
+              <a
+                href="{{ url_for('upload_photos', student_id=student.student_id, class_id=class_data.class_id) }}"
+                class="action-btn secondary"
+                title="Upload Photos"
+              >
+                📸
+              </a>
+
+              <a
+                href="{{ url_for('student_profile', student_id=student.student_id, class_id=class_data.class_id) }}"
+                class="action-btn secondary"
+                title="View Profile"
+              >
+                👁️
+              </a>
+              <a
+                href="{{ url_for('remove_student_from_class', class_id=class_data.class_id, student_id=student.student_id) }}"
+                class="action-btn danger"
+                title="Remove from Class"
+                onclick="return confirm('Are you sure you want to remove this student from the class?')"
+              >
+                🗑️
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div style="font-size: 4rem; margin-bottom: 20px; opacity: 0.6">👥</div>
+    <h3 style="color: #333; margin-bottom: 15px">No Students Enrolled</h3>
+    <p style="margin-bottom: 25px">Start by adding students to this class</p>
+    <a
+      href="{{ url_for('add_student_to_class', class_id=class_data.class_id) }}"
+      class="action-btn"
+      style="padding: 12px 30px; font-size: 1.1rem"
+    >
+      ➕ Add First Student
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // Search functionality
+  document
+    .getElementById("studentSearch")
+    .addEventListener("input", function (e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const table = document.getElementById("studentsTable");
+      const rows = table
+        .getElementsByTagName("tbody")[0]
+        .getElementsByTagName("tr");
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const text = row.textContent.toLowerCase();
+
+        if (text.includes(searchTerm)) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
+      }
+    });
+
+  // Add loading states and animations
+  document.addEventListener("DOMContentLoaded", function () {
+    // Animate number counts
+    const numbers = document.querySelectorAll(".info-number");
+    numbers.forEach((num) => {
+      const finalValue = parseInt(num.textContent);
+      let currentValue = 0;
+      const increment = Math.ceil(finalValue / 30);
+
+      const counter = setInterval(() => {
+        currentValue += increment;
+        if (currentValue >= finalValue) {
+          num.textContent = finalValue;
+          clearInterval(counter);
+        } else {
+          num.textContent = currentValue;
+        }
+      }, 50);
+    });
+  });
+</script>
+{% endblock %}

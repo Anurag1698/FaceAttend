@@ -1,0 +1,473 @@
+{% extends "base.html" %} {% block title %}Add New Class - Face Recognition
+Attendance System{% endblock %} {% block content %}
+<style>
+  .form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  }
+
+  .form-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #f1f3f4;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .form-group {
+    margin-bottom: 25px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+    font-size: 1rem;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .schedule-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 15px;
+    margin: 30px 0;
+    border: 2px dashed #dee2e6;
+  }
+
+  .day-schedule {
+    display: grid;
+    grid-template-columns: 150px 1fr 1fr auto;
+    gap: 15px;
+    align-items: center;
+    padding: 15px;
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+
+  .day-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+  }
+
+  .btn {
+    padding: 15px 40px;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-secondary {
+    background: #f8f9fa;
+    color: #333;
+    border: 2px solid #dee2e6;
+  }
+
+  .btn-secondary:hover {
+    background: #e9ecef;
+    text-decoration: none;
+    color: #333;
+  }
+
+  .required {
+    color: #dc3545;
+  }
+
+  .help-text {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 5px;
+    font-style: italic;
+  }
+</style>
+
+<div class="form-container">
+  <div class="form-header">
+    <h1 style="color: #333; font-size: 2.5rem; margin-bottom: 10px">
+      📚 Create New Class
+    </h1>
+    <p style="color: #666; font-size: 1.1rem">
+      Set up a new class for attendance tracking
+    </p>
+  </div>
+
+  <form method="POST" id="classForm">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="class_name"
+          >Class Name <span class="required">*</span></label
+        >
+        <input
+          type="text"
+          id="class_name"
+          name="class_name"
+          required
+          placeholder="e.g., Computer Science - Section A"
+        />
+        <div class="help-text">Enter a descriptive name for your class</div>
+      </div>
+
+      <div class="form-group">
+        <label for="subject_code"
+          >Subject Code <span class="required">*</span></label
+        >
+        <input
+          type="text"
+          id="subject_code"
+          name="subject_code"
+          required
+          placeholder="e.g., CS101, MATH201"
+        />
+        <div class="help-text">Official subject code from curriculum</div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="academic_year"
+          >Academic Year <span class="required">*</span></label
+        >
+        <select id="academic_year" name="academic_year" required>
+          <option value="">Select Academic Year</option>
+          <option value="2024-25">2024-25</option>
+          <option value="2025-26">2025-26</option>
+          <option value="2023-24">2023-24</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="schedule-section">
+      <h3
+        style="
+          margin-bottom: 20px;
+          color: #333;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        "
+      >
+        🕐 Class Schedule
+        <span style="font-size: 0.9rem; color: #666; font-weight: normal"
+          >(Optional)</span
+        >
+      </h3>
+      <p style="color: #666; margin-bottom: 25px">
+        Set up your weekly class schedule for better organization
+      </p>
+
+      <div id="schedule-container">
+        <div class="day-schedule">
+          <div class="day-checkbox">
+            <input
+              type="checkbox"
+              id="monday"
+              name="schedule_days"
+              value="monday"
+            />
+            <label for="monday">Monday</label>
+          </div>
+          <input
+            type="time"
+            name="monday_start"
+            placeholder="Start Time"
+            disabled
+          />
+          <input
+            type="time"
+            name="monday_end"
+            placeholder="End Time"
+            disabled
+          />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            style="padding: 8px 15px; font-size: 0.9rem"
+            onclick="clearDay('monday')"
+            disabled
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="day-schedule">
+          <div class="day-checkbox">
+            <input
+              type="checkbox"
+              id="tuesday"
+              name="schedule_days"
+              value="tuesday"
+            />
+            <label for="tuesday">Tuesday</label>
+          </div>
+          <input
+            type="time"
+            name="tuesday_start"
+            placeholder="Start Time"
+            disabled
+          />
+          <input
+            type="time"
+            name="tuesday_end"
+            placeholder="End Time"
+            disabled
+          />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            style="padding: 8px 15px; font-size: 0.9rem"
+            onclick="clearDay('tuesday')"
+            disabled
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="day-schedule">
+          <div class="day-checkbox">
+            <input
+              type="checkbox"
+              id="wednesday"
+              name="schedule_days"
+              value="wednesday"
+            />
+            <label for="wednesday">Wednesday</label>
+          </div>
+          <input
+            type="time"
+            name="wednesday_start"
+            placeholder="Start Time"
+            disabled
+          />
+          <input
+            type="time"
+            name="wednesday_end"
+            placeholder="End Time"
+            disabled
+          />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            style="padding: 8px 15px; font-size: 0.9rem"
+            onclick="clearDay('wednesday')"
+            disabled
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="day-schedule">
+          <div class="day-checkbox">
+            <input
+              type="checkbox"
+              id="thursday"
+              name="schedule_days"
+              value="thursday"
+            />
+            <label for="thursday">Thursday</label>
+          </div>
+          <input
+            type="time"
+            name="thursday_start"
+            placeholder="Start Time"
+            disabled
+          />
+          <input
+            type="time"
+            name="thursday_end"
+            placeholder="End Time"
+            disabled
+          />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            style="padding: 8px 15px; font-size: 0.9rem"
+            onclick="clearDay('thursday')"
+            disabled
+          >
+            Clear
+          </button>
+        </div>
+
+        <div class="day-schedule">
+          <div class="day-checkbox">
+            <input
+              type="checkbox"
+              id="friday"
+              name="schedule_days"
+              value="friday"
+            />
+            <label for="friday">Friday</label>
+          </div>
+          <input
+            type="time"
+            name="friday_start"
+            placeholder="Start Time"
+            disabled
+          />
+          <input
+            type="time"
+            name="friday_end"
+            placeholder="End Time"
+            disabled
+          />
+          <input type="hidden" name="schedule" id="schedule-input" />
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            style="padding: 8px 15px; font-size: 0.9rem"
+            onclick="clearDay('friday')"
+            disabled
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <a href="{{ url_for('view_classes') }}" class="btn btn-secondary">
+        ↩️ Cancel
+      </a>
+      <button type="submit" class="btn btn-primary">✅ Create Class</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Enable/disable time inputs based on checkbox
+  document
+    .querySelectorAll('input[name="schedule_days"]')
+    .forEach((checkbox) => {
+      checkbox.addEventListener("change", function () {
+        const day = this.value;
+        const startInput = document.querySelector(`input[name="${day}_start"]`);
+        const endInput = document.querySelector(`input[name="${day}_end"]`);
+        const clearBtn = document.querySelector(
+          `button[onclick="clearDay('${day}')"]`
+        );
+
+        if (this.checked) {
+          startInput.disabled = false;
+          endInput.disabled = false;
+          clearBtn.disabled = false;
+          startInput.style.background = "white";
+          endInput.style.background = "white";
+        } else {
+          startInput.disabled = true;
+          endInput.disabled = true;
+          clearBtn.disabled = true;
+          startInput.value = "";
+          endInput.value = "";
+          startInput.style.background = "#f8f9fa";
+          endInput.style.background = "#f8f9fa";
+        }
+      });
+    });
+
+  // Clear a day’s time inputs
+  function clearDay(day) {
+    document.querySelector(`input[name="${day}_start"]`).value = "";
+    document.querySelector(`input[name="${day}_end"]`).value = "";
+  }
+
+  // Form validation and schedule JSON collection
+  document.getElementById("classForm").addEventListener("submit", function (e) {
+    const requiredFields = ["class_name", "subject_code", "academic_year"];
+    let isValid = true;
+
+    // Check required fields
+    requiredFields.forEach((field) => {
+      const input = document.getElementById(field);
+      if (!input.value.trim()) {
+        input.style.borderColor = "#dc3545";
+        isValid = false;
+      } else {
+        input.style.borderColor = "#e1e5e9";
+      }
+    });
+
+    if (!isValid) {
+      e.preventDefault();
+      alert("Please fill in all required fields.");
+      return; // Stop further execution if validation fails
+    }
+
+    // Collect schedule JSON
+    const schedule = {};
+    document
+      .querySelectorAll('input[name="schedule_days"]')
+      .forEach((checkbox) => {
+        if (checkbox.checked) {
+          const day = checkbox.value;
+          const start = document.querySelector(
+            `input[name="${day}_start"]`
+          ).value;
+          const end = document.querySelector(`input[name="${day}_end"]`).value;
+          schedule[day] = { start, end };
+        }
+      });
+
+    // Set the JSON in the hidden input
+    document.getElementById("schedule-input").value = JSON.stringify(schedule);
+  });
+</script>
+
+{% endblock %}

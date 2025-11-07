@@ -1,0 +1,32 @@
+<div class="container mt-5">
+  <h2 class="mb-4">Confirm Attendance Setup</h2>
+
+  {% if missing_students|length == 0 %}
+  <div class="alert alert-success p-4 rounded">
+    ✅ All students have uploaded their images. You can safely proceed to take
+    attendance.
+  </div>
+  {% else %}
+  <div class="alert alert-warning p-4 rounded">
+    ⚠️ {{ missing_students|length }} student(s) are missing their images. Please
+    upload their images before proceeding.
+  </div>
+
+  <ul class="list-group mb-4">
+    {% for student in missing_students %}
+    <li class="list-group-item">
+      {{ student.name }} (ID: {{ student.student_id }})
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="d-flex gap-3">
+    <a
+      href="{{ url_for('take_attendance', class_id=class_data.class_id) }}"
+      class="btn btn-primary"
+    >
+      ⬅ Back to Attendance Page
+    </a>
+  </div>
+</div>

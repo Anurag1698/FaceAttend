@@ -1,0 +1,340 @@
+{% extends "base.html" %} {% block title %}Student Profile - Face Recognition
+Attendance System{% endblock %} {% block content %}
+
+<style>
+  /* .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #e1e5e9;
+    justify-content: space-between;
+  } */
+
+  .profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #ff7eb3, #ff758c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  .profile-info h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    color: #333;
+  }
+
+  .profile-info .subtitle {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 15px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #28a745;
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .status-badge.inactive {
+    background: #dc3545;
+  }
+
+  .profile-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .profile-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 30px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .profile-section:hover {
+    border-color: #667eea;
+    box-shadow: 0 5px 20px rgba(255, 117, 140, 0.1);
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(45deg, #ff7eb3, #ff758c);
+    border-radius: 2px;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .info-item:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #495057;
+    min-width: 150px;
+  }
+
+  .info-value {
+    flex: 1;
+    text-align: right;
+    color: #333;
+    font-weight: 500;
+  }
+
+  .edit-btn {
+    background: none;
+    border: none;
+    color: #667eea;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 5px;
+    transition: all 0.2s ease;
+    margin-left: 10px;
+  }
+
+  .edit-btn:hover {
+    background: #f0f2ff;
+    color: #5a67d8;
+  }
+
+  .btn-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  .btn {
+    background: linear-gradient(45deg, #ff7eb3, #ff758c);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 117, 140, 0.3);
+    color: white;
+    text-decoration: none;
+  }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* pushes left and right apart */
+    gap: 30px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #e1e5e9;
+  }
+
+  .profile-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* .profile-actions {
+    display: flex;
+    align-items: center;
+  } */
+  .action-btn.secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px; /* space between icon and text */
+    padding: 8px 16px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    font-size: 20px;
+    font-weight: 500;
+    border: 1px solid #d0d5db;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+  }
+
+  .action-btn.secondary:hover {
+    background-color: #e5e7eb; /* slightly darker gray */
+    border-color: #b0b8c1;
+  }
+
+  .action-btn.secondary:active {
+    background-color: #d1d5db;
+    transform: scale(0.97);
+  }
+</style>
+
+<!-- <div class="profile-header">
+  <div>
+    <div class="profile-avatar">
+      {{ student.full_name.strip().split()[0][0] }}{{
+      student.full_name.strip().split()[-1][0] }}
+    </div>
+
+    <div class="profile-info">
+      <h1>{{ student.full_name }}</h1>
+      <div class="subtitle">{{ student.department }} Department</div>
+      <span
+        class="status-badge {% if not student.is_active %}inactive{% endif %}"
+      >
+        {% if student.is_active %} Active {% else %} Inactive {% endif %}
+      </span>
+    </div>
+    <div>
+      <a
+        href="{{ url_for('upload_photos', student_id=student.student_id) }}"
+        class="action-btn secondary"
+        title="Upload Photos"
+      >
+        📸
+      </a>
+    </div>
+  </div>
+</div> -->
+
+<div class="profile-header">
+  <!-- Left section -->
+  <div class="profile-left">
+    <div class="profile-avatar">
+      {{ student.full_name.strip().split()[0][0] }}{{
+      student.full_name.strip().split()[-1][0] }}
+    </div>
+
+    <div class="profile-info">
+      <h1>{{ student.full_name }}</h1>
+      <div class="subtitle">{{ student.department }} Department</div>
+      <span
+        class="status-badge {% if not student.is_active %}inactive{% endif %}"
+      >
+        {% if student.is_active %} Active {% else %} Inactive {% endif %}
+      </span>
+    </div>
+  </div>
+
+  <!-- Right section (camera button) -->
+  <div class="profile-actions">
+    <a
+      href="{{ url_for('upload_photos', student_id=student.student_id) }}"
+      class="action-btn secondary"
+      title="Upload Photos"
+    >
+      📸 Upload Images
+    </a>
+  </div>
+</div>
+
+<div class="profile-content">
+  <div class="profile-section">
+    <h2 class="section-title">Personal Information</h2>
+    <div class="info-item">
+      <span class="info-label">Roll No:</span>
+      <span class="info-value">{{ student.student_roll_no }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Full Name:</span>
+      <span class="info-value">{{ student.full_name }}</span>
+      <a
+        href="{{ url_for('edit_student_field', field='full_name', student_id=student.student_id) }}"
+        class="edit-btn"
+        title="Edit Full Name"
+      >
+        ✏️
+      </a>
+    </div>
+
+    <div class="info-item">
+      <span class="info-label">Email:</span>
+      <span class="info-value">{{ student.email }}</span>
+      <a
+        href="{{ url_for('edit_student_field', field='email', student_id=student.student_id) }}"
+        class="edit-btn"
+        >✏️</a
+      >
+    </div>
+    <div class="info-item">
+      <span class="info-label">Phone:</span>
+      <span class="info-value">{{ student.phone_number }}</span>
+      <a
+        href="{{ url_for('edit_student_field', field='phone_number', student_id=student.student_id) }}"
+        class="edit-btn"
+        >✏️</a
+      >
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <h2 class="section-title">Academic Information</h2>
+    <div class="info-item">
+      <span class="info-label">Department:</span>
+      <span class="info-value">{{ student.department }}</span>
+      <a
+        href="{{ url_for('edit_student_field', field='department', student_id=student.student_id) }}"
+        class="edit-btn"
+        >✏️</a
+      >
+    </div>
+    <div class="info-item">
+      <!-- <span class="info-label">Year of Study:</span>
+      <span class="info-value">{{ student.year_of_study }}</span>
+      <a
+        href="{{ url_for('edit_student_field', field='year_of_study', student_id=student.student_id) }}"
+        class="edit-btn"
+        >✏️</a
+      > -->
+      <span class="info-label">Number Of Images:</span>
+      {% if student.num_images == None %}
+      <span class="info-value">0</span>
+      {% else %}
+      <span class="info-value">{{ student.num_images }}</span>
+      {% endif %}
+    </div>
+    <div class="info-item">
+      <span class="info-label">Created:</span>
+      <span class="info-value">{{ student.created_at }}</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Last Updated:</span>
+      <span class="info-value">{{ student.updated_at }}</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

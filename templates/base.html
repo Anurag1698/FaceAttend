@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}Face Recognition Attendance System{% endblock %}
+    </title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .navbar {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: bold;
+        color: white;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 20px;
+      }
+
+      .nav-link {
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .main-content {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e1e5e9;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .mt-3 {
+        margin-top: 20px;
+      }
+
+      .mb-4 {
+        margin-bottom: 30px;
+      }
+
+      /* Flash Message Styles */
+      .flash-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 400px;
+        pointer-events: none;
+      }
+
+      .flash-message {
+        background: white;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 10px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        border-left: 5px solid;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        opacity: 0;
+        transform: translateX(100%);
+        animation: slideIn 0.4s ease-out forwards;
+        pointer-events: auto;
+        position: relative;
+        backdrop-filter: blur(10px);
+      }
+
+      .flash-message.success {
+        border-left-color: #10b981;
+        background: linear-gradient(
+          135deg,
+          rgba(16, 185, 129, 0.1),
+          rgba(16, 185, 129, 0.05)
+        );
+      }
+
+      .flash-message.error {
+        border-left-color: #ef4444;
+        background: linear-gradient(
+          135deg,
+          rgba(239, 68, 68, 0.1),
+          rgba(239, 68, 68, 0.05)
+        );
+      }
+
+      .flash-message.warning {
+        border-left-color: #f59e0b;
+        background: linear-gradient(
+          135deg,
+          rgba(245, 158, 11, 0.1),
+          rgba(245, 158, 11, 0.05)
+        );
+      }
+
+      .flash-message.info {
+        border-left-color: #3b82f6;
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.1),
+          rgba(59, 130, 246, 0.05)
+        );
+      }
+
+      .flash-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+        color: white;
+        flex-shrink: 0;
+      }
+
+      .flash-message.success .flash-icon {
+        background: #10b981;
+      }
+
+      .flash-message.error .flash-icon {
+        background: #ef4444;
+      }
+
+      .flash-message.warning .flash-icon {
+        background: #f59e0b;
+      }
+
+      .flash-message.info .flash-icon {
+        background: #3b82f6;
+      }
+
+      .flash-text {
+        flex-grow: 1;
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        line-height: 1.4;
+      }
+
+      .flash-close {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 20px;
+        height: 20px;
+        border: none;
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #6b7280;
+        transition: all 0.2s ease;
+      }
+
+      .flash-close:hover {
+        background: rgba(0, 0, 0, 0.2);
+        color: #374151;
+      }
+
+      .flash-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          rgba(16, 185, 129, 0.8),
+          rgba(16, 185, 129, 0.4)
+        );
+        border-radius: 0 0 12px 12px;
+        animation: progress 5s linear;
+      }
+
+      .flash-message.error .flash-progress {
+        background: linear-gradient(
+          90deg,
+          rgba(239, 68, 68, 0.8),
+          rgba(239, 68, 68, 0.4)
+        );
+      }
+
+      .flash-message.warning .flash-progress {
+        background: linear-gradient(
+          90deg,
+          rgba(245, 158, 11, 0.8),
+          rgba(245, 158, 11, 0.4)
+        );
+      }
+
+      .flash-message.info .flash-progress {
+        background: linear-gradient(
+          90deg,
+          rgba(59, 130, 246, 0.8),
+          rgba(59, 130, 246, 0.4)
+        );
+      }
+
+      @keyframes slideIn {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes slideOut {
+        to {
+          opacity: 0;
+          transform: translateX(100%);
+        }
+      }
+
+      @keyframes progress {
+        from {
+          width: 100%;
+        }
+        to {
+          width: 0%;
+        }
+      }
+
+      .flash-message.fade-out {
+        animation: slideOut 0.4s ease-in forwards;
+      }
+
+      @media (max-width: 768px) {
+        .navbar {
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        .nav-links {
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .main-content {
+          padding: 20px;
+        }
+
+        .nav-link {
+          color: white;
+          text-decoration: none;
+          padding: 8px 15px;
+          border-radius: 5px;
+          transition: background-color 0.3s ease;
+        }
+
+        .nav-link:hover {
+          background-color: rgba(255, 255, 255, 0.2);
+          cursor: pointer;
+        }
+
+        .flash-container {
+          right: 10px;
+          left: 10px;
+          max-width: none;
+        }
+
+        .flash-message {
+          margin-bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Flash Messages Container -->
+    <div class="flash-container" id="flashContainer">
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+      <div class="flash-message {{ category }}" data-auto-dismiss="true">
+        <div class="flash-icon">
+          {% if category == 'success' %}✓ {% elif category == 'error' %}✕ {%
+          elif category == 'warning' %}⚠ {% else %}ℹ{% endif %}
+        </div>
+        <div class="flash-text">{{ message }}</div>
+        <button class="flash-close" onclick="dismissFlash(this)">
+          &times;
+        </button>
+        <div class="flash-progress"></div>
+      </div>
+      {% endfor %} {% endif %} {% endwith %}
+    </div>
+
+    <div class="container">
+      <nav class="navbar">
+        <div class="logo">📚 FaceAttend</div>
+        <div class="nav-links">
+          {% if session.get('faculty_id') %}
+          <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+          <a href="{{ url_for('view_classes') }}" class="nav-link"
+            >Manage Classes</a
+          >
+          <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+          <a href="{{ url_for('faculty_profile') }}" class="nav-link"
+            >Profile Settings</a
+          >
+          {% else %}
+          <a href="{{ url_for('home') }}" class="nav-link">Home</a>
+          <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+          <a href="{{ url_for('register') }}" class="nav-link">Register</a>
+          {% endif %}
+        </div>
+      </nav>
+
+      <div class="main-content">{% block content %}{% endblock %}</div>
+    </div>
+
+    <script>
+      // Flash message functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        // Auto-dismiss flash messages after 5 seconds
+        const flashMessages = document.querySelectorAll(
+          '.flash-message[data-auto-dismiss="true"]'
+        );
+        flashMessages.forEach(function (message) {
+          setTimeout(function () {
+            dismissFlash(message.querySelector(".flash-close"));
+          }, 5000);
+        });
+      });
+
+      function dismissFlash(button) {
+        const flashMessage = button.parentElement;
+        flashMessage.classList.add("fade-out");
+        setTimeout(function () {
+          flashMessage.remove();
+        }, 400);
+      }
+
+      // Function to manually add flash messages via JavaScript (optional)
+      function showFlashMessage(message, category = "info", duration = 5000) {
+        const container = document.getElementById("flashContainer");
+        const icons = {
+          success: "✓",
+          error: "✕",
+          warning: "⚠",
+          info: "ℹ",
+        };
+
+        const flashDiv = document.createElement("div");
+        flashDiv.className = `flash-message ${category}`;
+        flashDiv.innerHTML = `
+          <div class="flash-icon">${icons[category] || icons.info}</div>
+          <div class="flash-text">${message}</div>
+          <button class="flash-close" onclick="dismissFlash(this)">&times;</button>
+          <div class="flash-progress"></div>
+        `;
+
+        container.appendChild(flashDiv);
+
+        // Auto-dismiss after specified duration
+        setTimeout(function () {
+          if (flashDiv.parentElement) {
+            dismissFlash(flashDiv.querySelector(".flash-close"));
+          }
+        }, duration);
+      }
+    </script>
+  </body>
+</html>

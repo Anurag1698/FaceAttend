@@ -1,0 +1,267 @@
+{% extends "base.html" %} {% block title %}My Classes - Face Recognition
+Attendance System{% endblock %} {% block content %}
+<style>
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .today-classes {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    border-left: 5px solid #667eea;
+  }
+
+  .class-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .class-card:hover {
+    transform: translateY(-5px);
+    border-color: #667eea;
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+  }
+
+  .class-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+  }
+
+  .class-title {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+  }
+
+  .class-code {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .class-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    color: #666;
+    font-size: 0.95rem;
+  }
+
+  .info-item strong {
+    margin-right: 8px;
+    color: #333;
+  }
+
+  .class-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.05);
+    color: white;
+    text-decoration: none;
+  }
+
+  .action-btn.secondary {
+    background: #f8f9fa;
+    color: #333;
+    border: 1px solid #dee2e6;
+  }
+
+  .action-btn.secondary:hover {
+    background: #e9ecef;
+    color: #333;
+  }
+
+  .add-class-btn {
+    background: linear-gradient(45deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-class-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(40, 167, 69, 0.3);
+    color: white;
+    text-decoration: none;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #666;
+  }
+
+  .empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    opacity: 0.6;
+  }
+</style>
+
+<div class="page-header">
+  <div>
+    <h1 style="margin: 0; font-size: 2.2rem">📚 My Classes</h1>
+    <p style="margin: 5px 0 0 0; opacity: 0.9">
+      Manage your classes and students
+    </p>
+  </div>
+  <a href="{{ url_for('add_class') }}" class="add-class-btn">
+    ➕ Add New Class
+  </a>
+</div>
+
+{% if today_classes %}
+<div class="today-classes">
+  <h2
+    style="
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    "
+  >
+    📅 Today's Classes
+    <span style="font-size: 1rem; color: #666; font-weight: normal"
+      >- {{ today_classes|length }} classes scheduled</span
+    >
+  </h2>
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+    "
+  >
+    {% for class in today_classes[:3] %}
+    <div
+      style="
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+      "
+    >
+      <h4 style="margin: 0 0 8px 0; color: #333">{{ class.class_name }}</h4>
+      <div style="margin-top: 10px">
+        <a
+          href="{{ url_for('class_details', class_id=class.class_id) }}"
+          class="action-btn"
+          style="padding: 6px 12px; font-size: 0.8rem"
+        >
+          👁️ View Details
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div
+  style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  "
+>
+  <h2 style="color: #333; margin: 0">📋 All Classes ({{ classes|length }})</h2>
+</div>
+
+{% if classes %} {% for class in classes %}
+<div class="class-card">
+  <div class="class-header">
+    <div>
+      <div class="class-title">{{ class.class_name }}</div>
+    </div>
+    <div class="class-code">{{ class.subject_code }}</div>
+  </div>
+
+  <div class="class-info">
+    <div class="info-item">
+      <strong>📅 Academic Year:</strong> {{ class.academic_year }}
+    </div>
+    <div class="info-item">
+      <strong>🕐 Created:</strong> {{ class.created_at.strftime('%B %d, %Y') }}
+    </div>
+    <!-- <div class="info-item">
+      <strong>👥 Students:</strong>
+      <span id="student-count-{{ class.class_id }}">Loading...</span>
+    </div> -->
+  </div>
+
+  <div class="class-actions">
+    <a
+      href="{{ url_for('class_details', class_id=class.class_id) }}"
+      class="action-btn"
+    >
+      👁️ View Details
+    </a>
+    <a
+      href="{{ url_for('add_student_to_class', class_id=class.class_id) }}"
+      class="action-btn"
+    >
+      👨‍🎓 Add Students
+    </a>
+    <a
+      href="{{ url_for('attendance_page', class_id=class.class_id) }}"
+      class="action-btn"
+    >
+      ✅ Take Attendance</a
+    >
+  </div>
+</div>
+{% endfor %} {% endif %} {% endblock %}
